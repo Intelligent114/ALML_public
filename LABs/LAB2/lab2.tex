@@ -16,12 +16,13 @@
 \newcommand{\task}[1]{\par\Needspace{5\baselineskip}\noindent\textbf{#1}\par}
 \pagestyle{fancy}\fancyhf{}\lhead{AI3002 人工智能与机器学习基础}\rhead{LAB2：频率学习与输入表示}\cfoot{\thepage}
 \title{\vspace{-1cm}\textbf{LAB2：神经网络如何学习\\不同频率的信号}}
-\author{中国科学技术大学}\date{2026 年秋季学期\quad 学生版\\截止时间：2026 年 11 月 30 日 06:00}
+\author{中国科学技术大学}\date{2026 年秋季学期\quad 学生版\\截止时间：2026 年 11 月 23 日 06:00}
 \begin{document}\maketitle\thispagestyle{fancy}
 
 个人完成，满分 100 分。使用 NumPy 手写梯度进行核验，使用 PyTorch 完成主实验；CPU 即可，无需 GPU。
 
 \section*{提交与评分}
+
 提交两项：报告\code{学号-姓名-LAB2.pdf}上传至 Blackboard（\href{https://bb.ustc.edu.cn}{bb.ustc.edu.cn}），单个\code{submission.py}上传至 OJ（\href{https://oj.temaurinum.moe}{oj.temaurinum.moe}）。不接收其他文件。报告建议 6--8 页；图表与运行记录直接放入报告。允许 AI 辅助，但须说明使用方式并给出独立核验，所有提交内容须能本人解释。
 
 \begin{center}\begin{tabular}{p{3.3cm}rp{9cm}}\toprule
@@ -220,6 +221,9 @@ final&\code{final.json}&最终配置、重训一致性、实现摘要\\\bottomru
 \item \textbf{独立核验记录（1 分）：}说明 AI 使用情况，并给出一项可复核的自检过程与结果；未使用 AI 也应给出自检。可引用任务一已有的独立核验记录，无需额外增加实验。
 \end{itemize}
 问题通过\href{https://github.com/Intelligent114/ALML_public/issues}{课程仓库 Issues}提出，注明 LAB2 和任务编号，不公开完整实现或个人信息。
+
+\task{OJ 再次提交时间}
+OJ 再次提交最晚时间为 2026 年 11 月 30 日 06:00。首次提交在此后仍可进行。迟交按正式截止时间计算。
 
 \task{最终性能的简要规则}
 OJ 使用八个未公开的一维信号实例，按统一 CPU 协议重新训练；你的配置在全部实例固定。参考基准使用相同架构与预算，固定 $s=0.25$、$\eta=3\times10^{-3}$、$\lambda=0$。汇总全部未见位置的 RMSE；不劣于基准得 10 分，否则按基准 RMSE 与提交 RMSE 的比值折算。训练失败或非有限输出时性能项为零，代码分独立评测。二维任务只计报告分。
