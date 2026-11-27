@@ -1,0 +1,9 @@
+name: ai3002-lab4
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13.5
+  - pip
+  - git
+  - pip:
+      - -r requirements-simulator.txt

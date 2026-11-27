@@ -1,0 +1,10 @@
+This platform uses JaxMARL Overcooked (vanilla environment), frozen at commit
+200a9bd6df9217e7b30fc1e65337ad11c9de0f51.
+Source: https://github.com/bold-lab-ai/JaxMARL
+Classic layout definitions and the observation adapter follow that source.
+The upstream Apache-2.0 license is included as THIRD_PARTY_LICENSE_JAXMARL.txt.
+
+Teacher PPO policies were trained in the separate course feasibility pilot.
+Their weights and the private evaluation manifest are not part of the student
+development kit. No claim of compatibility with a different Overcooked release
+is made; environment differences can change both strategies and scores.

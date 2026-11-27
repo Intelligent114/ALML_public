@@ -2,7 +2,7 @@
 
 本仓库发布中国科学技术大学 AI3002《人工智能与机器学习基础》2026 年秋季学期的学生版作业、实验材料与习题课讲义。
 
-实验文档提供 Windows 与 macOS 两套完整步骤。课程不要求学生使用 Linux；使用其他系统的同学可以参考命令，但应自行处理平台差异。
+LAB0--LAB3 文档提供 Windows 与 macOS 的操作步骤；LAB4 使用固定版本的 JaxMARL 模拟器，推荐 Linux 或 Windows 的 WSL2，具体环境要求见各实验文档。
 
 ## 获取与更新
 
@@ -34,6 +34,7 @@ git pull
 | 实验 | LAB1 | 线性回归、梯度下降、联合调参与性能评估 | `LABs/LAB1/lab1.pdf`、`README.md`、`src/`、`environment.yml` |
 | 实验 | LAB2 | 神经网络如何学习不同频率的信号 | [实验 PDF](LABs/LAB2/lab2.pdf) · [运行说明、代码与数据](LABs/LAB2/) |
 | 实验 | LAB3 | 少量标签能否跨设备识别？ | [实验 PDF](LABs/LAB3/lab3.pdf) · [运行说明、代码与数据](LABs/LAB3/) |
+| 大作业 | LAB4 | 多智能体协作强化学习 | [实验 PDF](LABs/LAB4/lab4.pdf) · [开发工具与运行说明](LABs/LAB4/) |
 | 习题课 | TUT01 | 向量与矩阵的微分 | [讲义 PDF](Tutorials/TUT01/vector_matrix_differentials.pdf) |
 
 第一次习题课时间为 **2026 年 9 月 25 日（周五）20:00（北京时间）**。安排见[课程网站习题课栏目](https://aiml.temaurinum.moe/tutorials/)。
@@ -89,13 +90,23 @@ ALML_public/
     |   |-- requirements.txt
     |   |-- src/
     |   `-- data/
-    `-- LAB3/
-        |-- lab3.pdf
-        |-- lab3.tex
-        |-- README.md
+    |-- LAB3/
+    |   |-- lab3.pdf
+    |   |-- lab3.tex
+    |   |-- README.md
+    |   |-- environment.yml
+    |   |-- src/
+    |   `-- data/
+    `-- LAB4/
+        |-- lab4.pdf
+        |-- lab4.tex
+        |-- README.txt
         |-- environment.yml
+        |-- requirements-simulator.txt
         |-- src/
-        `-- data/
+        |-- public-maps.json
+        |-- NOTICE.txt
+        `-- THIRD_PARTY_LICENSE_JAXMARL.txt
 ```
 
 PDF 是正式发布版本；同时提供 TeX 源文件便于无障碍阅读、检索和报告排版参考。实验所需代码和环境文件位于对应 LAB 目录。
@@ -142,6 +153,16 @@ OJ 再次提交最晚时间为 2026 年 11 月 30 日 06:00。首次提交在此
 HW4 为个人书面作业，主题是集成学习、搜索与序贯决策，满分 100 分。共五道大题、15 个小问；题目见 [HW4 学生版 PDF](HWs/HW4/hw4.pdf)。
 
 截止时间为 **2027 年 1 月 4 日 06:00**。将答案合为一个 PDF，命名为 `学号-姓名-HW4.pdf`，上传至 [Blackboard](https://bb.ustc.edu.cn)。保留必要的计算或推导，文末说明 AI 使用情况。
+
+## LAB4 提交
+
+LAB4 为 **3--4 人一组**的强化学习大作业，主题是多智能体协作强化学习。截止时间为 **2027 年 1 月 4 日 06:00**，与 HW4 一致。
+
+- 阅读 [LAB4 学生版 PDF](LABs/LAB4/lab4.pdf)，按[开发工具说明](LABs/LAB4/README.txt)创建 `ai3002-lab4` 环境；命令从 `LABs/LAB4` 目录执行。
+- 在 [OJ 大作业页面](https://oj.temaurinum.moe/lab4.html)提交一个 ZIP，根目录包含 `submission.py`、推理所需权重及本组 Python 模块。
+- 小组报告 PDF 与训练复现压缩包由一名代表上传 [Blackboard](https://bb.ustc.edu.cn)。
+- **目前只发布材料，OJ 暂未开放提交。**收到分组名单并完成成员绑定后另行通知；每组每天共享两次受理额度。
+- 榜单采用每组综合平均订单最高的一次完整有效提交，同值保留较早提交；后续较差或失败的提交不会覆盖最优结果。指标与排名规则见实验文档。
 
 ## 通过 GitHub Issues 提问
 

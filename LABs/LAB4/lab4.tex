@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,dsfont,booktabs,array,geometry,fancyhdr,enumitem,xcolor,listings,graphicx,xurl,hyperref}
+\geometry{left=2.15cm,right=2.15cm,top=2.15cm,bottom=2.05cm}
+\definecolor{bluecourse}{HTML}{174C78}
+\hypersetup{colorlinks=true,urlcolor=bluecourse,linkcolor=bluecourse}
+\setlength{\headheight}{15pt}\setlength{\parskip}{.38em}\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=2em,itemsep=.3em,topsep=.35em}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,frame=single,backgroundcolor=\color{black!3},rulecolor=\color{black!18},aboveskip=.8em,belowskip=.7em,xleftmargin=.3em,xrightmargin=.3em}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\task}[1]{\par\smallskip\noindent\textbf{#1}\par}
+\pagestyle{fancy}\fancyhf{}\lhead{AI3002 人工智能与机器学习基础}\rhead{LAB4：协作强化学习}\cfoot{\thepage}
+\title{\vspace{-1cm}\textbf{LAB4：多智能体协作强化学习}}
+\author{中国科学技术大学}
+\date{2026 年秋季学期\quad 学生版\\截止时间：2027 年 1 月 4 日 06:00}
+\begin{document}\maketitle\thispagestyle{fancy}
+
+两名智能体需要在同一间厨房中取食材、烹饪、装盘并交付订单。只有双方配合，才能在有限时间内完成更多任务。本项目要求你们训练一个协作策略，并检验它与陌生队友配合、进入新地图时能否继续有效工作。
+
+\task{组织方式与目标}
+每组 $3$--$4$ 人，网络结构、强化学习算法、训练地图采样、队友池和改进路线由小组决定；项目须包含通过环境交互学习的强化学习策略。允许使用开源训练库、预训练初始化、规划模块和规则辅助，但须说明来源与作用，展示强化学习训练确实改变了策略表现。只提交未经学习的规则程序，不能满足项目的方法要求。
+
+\task{提交材料}
+\begin{enumerate}
+\item 在 \href{https://oj.temaurinum.moe/lab4.html}{OJ 大作业页面}提交一个 ZIP，根目录包含 \code{submission.py}、推理所需模型权重及本组 Python 模块。压缩包至多 $512$ MiB，解压后至多 $512$ MiB、$2000$ 个文件。
+\item 向 \href{https://bb.ustc.edu.cn}{Blackboard}提交一份小组报告 PDF 和一个训练复现压缩包。报告建议正文 $10$--$15$ 页，附录不限；复现包包含训练与评估脚本、环境说明、配置及支持主要结论的日志，不放全部中间权重或缓存。
+\item 每组由一名代表上传 Blackboard 材料。报告首页列出组号、全体成员姓名与学号，末尾说明分工和各自可复核的工作。
+\end{enumerate}
+
+\task{小组绑定与提交次数}
+当前\textbf{暂未开放提交}。教师导入分组名单并通知开放后，组内任一已绑定成员均可提交；全组共享\textbf{每天至多两次}额度，每天零点重置。上传并通过文件校验、被系统正式受理后计一次；运行错误、非法动作或超时仍占一次。被拒绝的上传和重复请求不重复计次；平台故障退还额度。页面会显示本组剩余额度与记录。
+
+榜单采用每组\textbf{综合平均订单最高的一次有效提交}；同值保留较早提交，后续较差或失败的提交不会覆盖最优结果。报告另行审阅方法、实验论证、复现及协作质量。
+
+\newpage
+\section*{一、环境创建与开发工具}
+本项目采用固定版本的 JaxMARL Overcooked 环境。不要自行更换模拟器版本后直接比较成绩。推荐在 Linux 或 Windows 的 WSL2 中运行；macOS 可用于本地开发，正式评测以课程 Linux 环境为准。
+
+下载开发工具包并解压，进入根目录，创建独立环境：
+\begin{lstlisting}
+conda env create -f environment.yml
+conda activate ai3002-lab4
+python -m pip install --no-deps git+https://github.com/bold-lab-ai/JaxMARL.git@200a9bd6df9217e7b30fc1e65337ad11c9de0f51
+python -c "import sys, jax; print(sys.executable); print(jax.devices())"
+\end{lstlisting}
+该环境用于 CPU 模拟与本地检查。GPU 训练环境可另建，按设备安装相应框架。正式推理环境提供 NumPy $2.2.6$ 和 PyTorch $2.7.0$ CPU；不提供 JAX。使用其他框架训练时，需要导出可由规定推理环境加载的参数。
+
+\begin{center}\begin{tabular}{lp{10cm}}\toprule
+文件与目录&用途\\\midrule
+\code{src/submission.py}&接口占位；实现本组策略并加载冻结权重。\\
+\code{src/policy_lib.py}&观测编码、透明规则策略等可选辅助工具。\\
+\code{src/arena/}&固定模拟器适配器与公开地图生成规则，可用于搭建训练循环。\\
+\code{src/dev_run.py}&本地完整回合测试。输出逐回合订单与耗时。\\
+\code{public-maps.json}&已知地图；不包含隐藏地图、种子或教师学习型队友参数。\\
+\code{requirements-simulator.txt}&模拟器依赖版本。\\\bottomrule
+\end{tabular}\end{center}
+
+先运行规则基准，确认接口与环境能够工作：
+\begin{lstlisting}
+python src/dev_run.py --map cramped_room --policy greedy --partner greedy --episodes 4 --output baseline-check.json
+python src/dev_run.py --map generated:handoff --seed 73 --policy greedy --partner self --episodes 4 --output generated-check.json
+\end{lstlisting}
+完成本组接口后运行：
+\begin{lstlisting}
+python src/dev_run.py --map cramped_room --policy submission --partner greedy --role 0 --episodes 16 --output role0.json
+python src/dev_run.py --map cramped_room --policy submission --partner greedy --role 1 --episodes 16 --output role1.json
+\end{lstlisting}
+所有命令从开发包根目录执行。可新增训练与分析代码，自行选择日志和图表工具。训练日志至少保留联合环境步数、原始订单数、训练种子与所用配置，不能只记录经过塑形的训练奖励。
+
+\newpage
+\section*{二、厨房规则与接口}
+每回合 $400$ 次联合动作。两名智能体同时选择移动、等待或交互；完成一份汤的交付记一个订单。环境向双方返回相同的团队奖励，计算订单时只能计一次。中间奖励可用于训练，\textbf{不进入最终榜单}。
+
+地图中有食材供应处、盘子供应处、锅、柜台和交付点。锅需要三个洋葱；烹饪完成后用盘子取汤，再送到交付点。柜台可用于放置与传递物品。机器人会占据通路，移动和转向也消耗时间，因此等待、让路与分工都可能影响性能。
+
+\task{动作与观测}
+动作编号为 $0$ 上、$1$ 下、$2$ 右、$3$ 左、$4$ 不动、$5$ 交互。交互作用于当前朝向的相邻格。返回值是 Python 整数列表，不能用浮点数、布尔值或非有限值代替。
+\begin{center}\begin{tabular}{lp{10cm}}\toprule
+观测键&含义\\\midrule
+\code{width}, \code{height}&地图宽、高。尺寸随地图变化，不能假定所有输入同形。\\
+\code{step}, \code{remaining}&当前更新次数与剩余次数。\\
+\code{walls}&二维不可通行掩码，数组按先行后列访问。\\
+\code{objects}&二维物体编号。机器人信息单独列在下方字段。\\
+\code{pot_timers}&锅格子的状态编号；其他格子的该值不具有锅状态含义。\\
+\code{players}&两名机器人的 \code{position}、\code{direction} 与 \code{inventory}。位置顺序为横坐标、纵坐标，左上角为原点。\\\bottomrule
+\end{tabular}\end{center}
+物体编号：$1$ 空，$2$ 空柜台，$3$ 洋葱，$4$ 洋葱供应，$5$ 盘，$6$ 盘供应，$7$ 交付点，$8$ 锅，$9$ 汤。锅状态 $23$ 为空，$22$、$21$ 分别表示一个、两个洋葱，$20$ 开始烹饪，随后倒计时至 $0$。
+
+\task{单组提交接口}
+\begin{lstlisting}
+class Agent:
+    def __init__(self, artifact_dir):
+        # Load frozen parameters from artifact_dir.
+        ...
+    def reset(self, episode_seeds, role):
+        # Reset independent memory/RNG for each episode.
+        ...
+    def act_batch(self, observations):
+        # Return one Python integer action per observation.
+        ...
+\end{lstlisting}
+每个批量元素是一条独立回合。\code{role} 是本策略控制的角色，取 $0$ 或 $1$。每个条件会新建隔离进程，两个角色分别创建实例；循环网络须为每个回合维护独立状态，不得在并行回合间交换记忆。允许利用本回合的历史适应队友。
+
+可直接使用 \code{feature_tensor(observation, role)} 获得固定语义的 $26$ 通道编码，也可自行设计表示。评测不会发送隐藏地图名称、队友编号、教师参数或私有清单。策略可以使用所有给定的可观察状态。
+
+\newpage
+\section*{三、任务一：建立可复核的强化学习基准}
+搭建训练、保存权重、加载权重和完整回合评估的闭环。算法可以是价值学习、策略梯度、Actor--Critic 或适合合作任务的多智能体方法。说明观察、动作、奖励、终止条件、训练时的信息范围，以及执行时每个策略能够使用的信息。
+
+至少比较随机策略、提供的规则策略和本组的强化学习基准。训练资源由小组决定，报告实际联合环境步数与时间。若使用奖励塑形，应同时记录原始订单，检查训练奖励改善是否真正对应更多交付。
+
+\task{需要保留的证据}
+\begin{enumerate}
+\item 从零运行训练、导出模型再完成评估的所有命令，以及模型摘要。
+\item 至少三个独立训练种子的学习曲线；横轴使用联合环境步数。给出原始订单曲线及种子间波动。
+\item 随机、规则、强化学习三种基准在同一开发评估设置下的结果表。
+\item 一项针对实现的独立核验，例如团队奖励只统计一次、回合记忆确实重置、保存前后动作概率一致，或某个损失项的梯度方向检查。
+\end{enumerate}
+允许调用自动微分和开源算法实现。报告须区分直接复用的部分、本组修改的部分及其预期作用，不允许以更换随机种子或仅增加训练时间作为全部改进内容。
+
+\section*{四、任务二：提出并检验两个改进方向}
+选择至少两个有明确假设的改进方向。可以研究队友池与交叉训练、历史信息和队友适应、课程学习、地图随机化、表示设计、集中训练与分散执行、探索、奖励塑形，或学习与规划的结合。以上是选题示例，不限制创新路线。
+
+用基准、仅改进 A、仅改进 B、同时使用 A 和 B 的四组对照检验贡献。若两个方向无法直接组合，给出两个各自完整的控制变量对照，并解释为何不能组合。主要结论至少覆盖三个训练种子。
+
+\task{需要回答的问题}
+每个方向首先针对什么失败现象？它修改了哪些环节？什么观测会支持或否定原假设？它在哪些条件改善、无改善或退化？若两个方向同时使用，收益是否相加，是否出现冲突？
+
+报告应保留代表性的失败实验。改进未成功但控制变量清楚、结果可复核，仍是有效的实验论证。
+
+\newpage
+\section*{五、任务三：陌生队友与新地图}
+自协作的高订单不能保证与陌生队友合作。请在开发阶段构造独立的队友和地图评估集合，明确哪些参与训练，哪些只用于验证。不要反复根据一次 OJ 结果选择模型；每天的提交额度也不能代替本地实验。
+
+\task{交叉协作}
+选择至少三种开发队友，可以包含不同规则风格及不同训练种子的学习策略。分别让本组策略控制两个角色，构成交叉协作结果表。检查是否只在固定分工或固定起始位置下有效，是否出现同时抢取物品、堵路、重复劳动、持续等待等问题。
+
+规则策略提供 \code{balanced}、\code{delivery}、\code{patient} 三种风格，可通过 \code{policy_lib.py} 调用。最终评测还会使用未公开参数的学习型队友。
+
+\task{地图迁移}
+五类地图分别为开阔、环形、瓶颈、隔断传递、多房间。利用公开生成规则构造开发集合，每类至少两张不参与训练的地图，固定并报告生成种子。新布局可能改变资源位置、路径和出生位置，不只是镜像变化。
+
+对主要比较，每个条件建议至少运行 $16$ 个回合，报告平均订单、波动、零订单比例。至少分析一个最弱条件，并保存一条能够重现该失败的配置或轨迹。不要只展示最高订单的回合。
+
+\task{需要保留的证据}
+\begin{enumerate}
+\item 队友矩阵与双角色结果，注明各队友是否参与训练。
+\item 按五种地图类型汇总的已知／新地图对照；明确训练、开发集合的划分。
+\item 至少一个有针对性的压力检查，例如改变队友风格、交换角色或改变资源位置；其他因素尽量固定。
+\item 一段用具体状态和动作解释的失败分析，以及采用或放弃某项修正的证据。
+\end{enumerate}
+
+\section*{六、任务四：冻结、复现与协作记录}
+从开发结果中选定最终配置，冻结代码与权重，记录摘要。用独立进程重新加载并评估，检查结果与记录一致。最终报告应能从配置追溯到训练日志、模型和 OJ 提交编号。
+
+每名成员都应理解从观测到动作、从训练到评估的完整流程。列出实际承担的模块、实验与核验，说明交叉检查方式。允许使用 AI 辅助编程、分析与写作，须说明用途；全组对代码、数据和报告中的结论负责，并能独立解释关键设计。
+
+\newpage
+\section*{七、统一评测与排名}
+\begin{center}\begin{tabular}{lrrp{7cm}}\toprule
+测试部分&条件数&相对权重&内容\\\midrule
+同策略协作&$10$&$2/7$&同一提交控制两个角色。\\
+陌生队友协作&$60$&$3/7$&已知地图、冻结队友、交换角色。\\
+新地图迁移&$50$&$2/7$&新地图中的自协作和陌生队友协作。\\\bottomrule
+\end{tabular}\end{center}
+共 $20$ 张地图、$120$ 个条件，每条件 $16$ 个回合，每回合 $400$ 次联合动作。同一批参赛组使用相同地图、随机种子、队友、角色与推理限制。测试清单在正式开放前冻结。
+
+令 $m_{g,c}$ 为组 $g$ 在条件 $c$ 的平均订单。共有 $G$ 个有效参赛组时，该条件的相对胜出比例为
+\[
+q_{g,c}=\frac{1}{G-1}\sum_{h\ne g}
+\left[\mathds{1}\{m_{g,c}>m_{h,c}\}
++\frac12\mathds{1}\{m_{g,c}=m_{h,c}\}\right].
+\]
+这里 $\mathds{1}\{\cdot\}$ 是指示函数，括号内条件成立取 $1$，否则取 $0$。对角色、队友、地图和地图类别依次平均，得到三个大类的相对表现 $Q_{g,\rm self}$、$Q_{g,\rm cross}$、$Q_{g,\rm transfer}$，榜单指数为
+\[
+I_g=100\cdot\frac{2Q_{g,\rm self}+3Q_{g,\rm cross}+2Q_{g,\rm transfer}}{7}.
+\]
+同一类别中的地图等权，五类地图等权；地图内同类队友等权，两个角色等权。新地图中自协作与陌生队友协作各占该地图的一半。只有一个有效组时指数取中性值 $50$。完全并列保留相同名次。
+
+\task{组内最优提交}
+对每次完整有效提交，将各条件的平均订单按上述相同层次平均，得到三部分的综合平均订单 $\bar m_{\rm self}$、$\bar m_{\rm cross}$、$\bar m_{\rm transfer}$。组内择优指标为
+\[
+B=\frac{2\bar m_{\rm self}+3\bar m_{\rm cross}+2\bar m_{\rm transfer}}{7}.
+\]
+每组选取 $B$ 最高的整份提交参加组间排名，同值保留较早提交。不同提交的分项结果不拼接。$B$ 不随其他组的提交变化；组间相对指数仍按前述公式计算。
+
+\task{统一推理限制}
+学生程序在无网络、只读提交目录的独立容器中运行，最多使用一个 CPU 份额、$2$ GiB 内存。单次批量调用上限 $5$ 秒，首次加载与初始化允许 $30$ 秒，每个条件累计推理调用上限 $120$ 秒；一次完整评测最多 $30$ 分钟。训练时间与 GPU 数量不受这些推理限制约束。
+
+非法动作、崩溃、超时或不完整输出会使该提交无效，不进入总榜。平台故障与学生程序失败分别记录。不得绕过隔离、读取教师私有资料、联网推理、针对隐藏编号硬编码结果或利用实现漏洞。允许利用可观察几何结构设计通用策略。
+
+\newpage
+\section*{八、报告检查表与最终提交}
+\begin{center}\begin{tabular}{p{3.2cm}p{11cm}}\toprule
+部分&应包含的材料\\\midrule
+问题与方法&所选算法、训练信息与执行信息、网络及关键超参数，说明引用与本组工作。\\
+基准与学习过程&随机、规则、强化学习基准；至少三个训练种子；原始订单学习曲线。\\
+改进与消融&两个改进方向的假设、控制变量对照、种子波动、失败记录与取舍。\\
+协作与迁移&双角色队友矩阵、五类地图表现、训练／开发划分、最弱条件与压力检查。\\
+冻结与成本&最终代码和权重摘要、提交编号、训练步数、实际墙钟时间、硬件、推理耗时和环境。\\
+分工与核验&全员贡献、交叉检查、AI 使用说明、一项独立核验。\\\bottomrule
+\end{tabular}\end{center}
+
+\task{打包与上传}
+ZIP 根目录示意如下；文件名可自行选择，但接口文件名固定：
+\begin{lstlisting}
+submission.py
+model_weights.npz
+model.py
+config.json
+\end{lstlisting}
+仅放推理需要的内容。不要打包环境目录、训练数据缓存、私钥或全部中间检查点。模型路径应相对于传入的 \code{artifact_dir} 构造，不依赖开发机的绝对路径。
+
+提交前在新的进程中加载最终 ZIP 对应的文件，完成一轮双角色测试。登录 \href{https://oj.temaurinum.moe/lab4.html}{OJ 大作业页面}，确认组号、成员及剩余额度，再选择 ZIP。页面自动分片上传；上传过程不扣次，出现正式提交编号后才算受理。网络中断可在原页面重试，不会因为同一请求重试而重复计次。未完成的上传可以取消，已受理提交不能通过取消退还额度。
+
+报告及训练复现包上传 \href{https://bb.ustc.edu.cn}{Blackboard}。在报告中注明榜单采用的最优提交编号，并提供该模型对应的复现材料。OJ 提交、报告及训练复现包的截止时间均为 2027 年 1 月 4 日 06:00。开放时间和分组名单另行通知。
+
+\end{document}
