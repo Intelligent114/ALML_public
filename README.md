@@ -29,6 +29,7 @@ git pull
 | 书面作业 | HW1 | 线性模型、正则化与性能评估 | `HWs/HW1/hw1.pdf` |
 | 书面作业 | HW2 | 神经网络与反向传播 | [题目 PDF](HWs/HW2/hw2.pdf) · [TeX 源文件](HWs/HW2/hw2.tex) |
 | 书面作业 | HW3 | 无监督表示、分类几何与模型复杂度 | [题目 PDF](HWs/HW3/hw3.pdf) · [TeX 源文件](HWs/HW3/hw3.tex) |
+| 书面作业 | HW4 | 集成学习、搜索与序贯决策 | [题目 PDF](HWs/HW4/hw4.pdf) · [TeX 源文件](HWs/HW4/hw4.tex) |
 | 实验 | LAB0 | Git、Conda、VS Code 与机器学习环境配置 | `LABs/LAB0/lab0.pdf`、`verify_env.py`、`environment.yml` |
 | 实验 | LAB1 | 线性回归、梯度下降、联合调参与性能评估 | `LABs/LAB1/lab1.pdf`、`README.md`、`src/`、`environment.yml` |
 | 实验 | LAB2 | 神经网络如何学习不同频率的信号 | [实验 PDF](LABs/LAB2/lab2.pdf) · [运行说明、代码与数据](LABs/LAB2/) |
@@ -56,9 +57,12 @@ ALML_public/
 |   |-- HW2/
 |   |   |-- hw2.pdf
 |   |   `-- hw2.tex
-|   `-- HW3/
-|       |-- hw3.pdf
-|       `-- hw3.tex
+|   |-- HW3/
+|   |   |-- hw3.pdf
+|   |   `-- hw3.tex
+|   `-- HW4/
+|       |-- hw4.pdf
+|       `-- hw4.tex
 |-- Tutorials/
 |   `-- TUT01/
 |       `-- vector_matrix_differentials.pdf
@@ -132,6 +136,12 @@ OJ 再次提交最晚时间为 2026 年 11 月 30 日 06:00。首次提交在此
 
 - HW3：将 `学号-姓名-HW3.pdf` 上传至 [Blackboard](https://bb.ustc.edu.cn)。
 - LAB3：将报告 `学号-姓名-LAB3.pdf` 上传至 [Blackboard](https://bb.ustc.edu.cn)，占 50 分。将单个 `submission.py` 提交至 [OJ 的 LAB3](https://oj.temaurinum.moe/labs/lab3-cross-device-recognition/)，代码占 30 分，跨设备性能占 20 分。
+
+## HW4 提交
+
+HW4 为个人书面作业，主题是集成学习、搜索与序贯决策，满分 100 分。共五道大题、15 个小问；题目见 [HW4 学生版 PDF](HWs/HW4/hw4.pdf)。
+
+截止时间为 **2027 年 1 月 4 日 06:00**。将答案合为一个 PDF，命名为 `学号-姓名-HW4.pdf`，上传至 [Blackboard](https://bb.ustc.edu.cn)。保留必要的计算或推导，文末说明 AI 使用情况。
 
 ## 通过 GitHub Issues 提问
 

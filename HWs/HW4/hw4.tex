@@ -1,0 +1,147 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,geometry,fancyhdr,needspace,xcolor,booktabs}
+\usepackage{xurl,hyperref,tikz}
+\usetikzlibrary{arrows.meta}
+\geometry{left=2.15cm,right=2.15cm,top=2.05cm,bottom=2.05cm}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.3em}
+\raggedbottom
+\definecolor{courseblue}{HTML}{2457A6}
+\hypersetup{colorlinks=true,urlcolor=courseblue,linkcolor=courseblue,
+  pdftitle={HW4 集成学习、搜索与序贯决策},pdfauthor={中国科学技术大学}}
+\providecommand{\edition}{学生版}
+\providecommand{\showsolution}[1]{}
+\providecommand{\nexttopic}{\clearpage}
+\newcommand{\partq}[2]{\par\Needspace{4\baselineskip}\noindent\textbf{（#1）（#2 分）}\enspace}
+\newcommand{\topic}[2]{\Needspace{6\baselineskip}\section[#1]{#1\hfill{\color{gray}[#2 分]}}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{AI3002 人工智能与机器学习基础}
+\rhead{HW4\quad \edition}\cfoot{\thepage}
+\title{\vspace{-1cm}\textbf{人工智能与机器学习基础\\HW4：集成学习、搜索与序贯决策}}
+\author{中国科学技术大学}
+\date{2026 年秋季学期\quad \edition\\[0.3em]截止时间：2027 年 1 月 4 日 06:00}
+\begin{document}
+\maketitle\thispagestyle{fancy}
+个人完成，预计 4--6 小时，满分 100 分。共五道大题、15 个小问，各大题独立。第一题简要文字作答，其余题目保留必要的计算或推导。题内给出的公式可直接使用。
+\section*{提交要求}
+将答案合为一个 PDF，命名为 \texttt{学号-姓名-HW4.pdf}，上传至 \href{https://bb.ustc.edu.cn}{Blackboard}。文末说明 AI 使用情况，允许 AI 辅助，须能独立解释自己的答案。有关题意的问题可在\href{https://github.com/Intelligent114/ALML_public/issues}{课程仓库 Issues} 中注明题号提问。
+
+\topic{三个实验判断}{12}
+每小问用两三句话作答。
+\partq{1}{4} 随机森林中的树已经使用不同的自助采样训练集，但几乎每棵树都在根节点选择同一个强特征，在验证集上也常错在同一批样本上。保持树的数量、深度与抽样方式固定，怎样调整每次分裂时的候选特征？给出一种可在同一验证集上检查树之间是否更少同时出错的方法。
+\showsolution{forest}
+\partq{2}{4} 机器人可以沿通道返回已经到过的位置。它在仓库中拾取一把钥匙后能打开一扇门，钥匙随身保留。搜索程序只按位置判定两个状态是否相同。说明这会漏掉怎样的一条可行路线，并给出能区分这两次到访的状态表示。
+\showsolution{state}
+\partq{3}{4} 在反复回到同一状态的实验中，两个动作的初始估值相同。智能体总选估值最高的动作，平局总选第一个。第一个动作每次都返回正奖励，此后其估值一直较高。仅凭这段记录能否判断第二个动作较差？给出一种能获得所缺证据的动作选择方式。
+\showsolution{explore}
+
+\nexttopic
+\topic{AdaBoost 的一轮更新}{22}
+有 $n$ 个带标签样本 $(x_i,y_i)$，其中 $y_i\in\{-1,+1\}$。本轮样本权重 $D_i>0$，且 $\sum_{i=1}^n D_i=1$。弱分类器 $h$ 的输出也是 $-1$ 或 $+1$。记其加权错误率为 $\varepsilon$，本轮加入系数 $a$ 时的指数损失因子为
+\[
+ \varepsilon=\sum_{i:\,h(x_i)\ne y_i}D_i,\qquad
+ Z(a)=\sum_{i=1}^n D_i\exp\bigl(-a\,y_i h(x_i)\bigr).
+\]
+\partq{1}{8} 设 $0<\varepsilon<1/2$。按分类正确与错误将 $Z(a)$ 写成两项之和。对 $a\in\mathbb R$ 求出唯一使 $Z(a)$ 最小的系数 $a_*$，并说明唯一性。下文的 $\log$ 均为自然对数。
+\showsolution{coefficient}
+\partq{2}{8} 下面给出五个样本的当前权重，以及三个候选分类器各自错分的样本编号。
+\[
+ (D_1,D_2,D_3,D_4,D_5)=\tfrac1{10}(1,1,2,3,3).
+\]
+\begin{center}
+\begin{tabular}{c c c c}\toprule
+候选分类器 & $h_A$ & $h_B$ & $h_C$\\
+错分编号 & $\{4\}$ & $\{1,2\}$ & $\{1,3\}$\\\bottomrule
+\end{tabular}
+\end{center}
+选择加权错误率最低的分类器，用第（1）问的最优系数更新一次，写出 $a_*$ 和五个归一化后的权重。可直接使用
+\[
+ D_i^+=\frac{D_i\exp\bigl(-a_*y_i h(x_i)\bigr)}{Z(a_*)}.
+\]
+\showsolution{weights}
+\partq{3}{6} 固定一个加权错误率为 $1/5$ 的弱分类器，但允许自行指定系数 $a$。求严格改善本轮指数损失的全部 $a$，即解出 $Z(a)<Z(0)$ 的范围。可令 $t=\exp(a)$。
+\showsolution{step}
+
+\nexttopic
+\topic{图搜索中的路径与启发值}{26}
+下图是有向图，箭头上的数为边代价。求从起点 $S$ 到终点 $G$ 的最小总代价路径。
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=.92cm,>=Stealth,
+  vertex/.style={draw,circle,minimum size=7.5mm,inner sep=1pt},
+  edge/.style={->,semithick},cost/.style={fill=white,inner sep=1.5pt}]
+\node[vertex] (S) at (0,0) {$S$};
+\node[vertex] (B) at (3,0) {$B$};
+\node[vertex] (A) at (5,1.4) {$A$};
+\node[vertex] (C) at (2,-1.45) {$C$};
+\node[vertex] (D) at (5.6,-1.45) {$D$};
+\node[vertex] (G) at (8,0) {$G$};
+\draw[edge] (S)--node[cost]{$4$}(A);
+\draw[edge] (S)--node[cost]{$2$}(B);
+\draw[edge] (S)--node[cost]{$2$}(C);
+\draw[edge] (B)--node[cost]{$1$}(A);
+\draw[edge] (B)--node[cost]{$7$}(G);
+\draw[edge] (A)--node[cost]{$3$}(G);
+\draw[edge] (C)--node[cost]{$1$}(D);
+\draw[edge] (D)--node[cost]{$7$}(G);
+\end{tikzpicture}
+\end{center}
+记 $g(v)$ 为已发现的从 $S$ 到节点 $v$ 的最低代价，$h(v)$ 为从 $v$ 到 $G$ 的剩余代价估计。队列每次取出优先值最小的节点，平局按节点英文字母顺序。取出 $G$ 时停止。若到达尚未取出的节点有更便宜的路径，就更新其代价及前驱。已取出的节点均不重新入队。
+\partq{1}{8} 使用一致代价搜索（UCS），优先值为 $g(v)$。按取出顺序列出节点及其当时的 $g(v)$，并给出返回的路径及总代价。
+\showsolution{ucs}
+\partq{2}{8} $A^\ast$ 搜索的优先值为 $g(v)+h(v)$。称 $h$ 一致，是指 $h(G)=0$ 且每条代价为 $c(u,v)$ 的边均满足 $h(u)\le c(u,v)+h(v)$。下表给出一族启发值。求使其一致的全部实数 $t$，再取 $t=4$ 写出节点取出顺序。
+\[
+\begin{array}{c|rrrrrr}
+ v & S&A&B&C&D&G\\ \hline
+ h(v)&5&3&t&5&5&0
+\end{array}
+\]
+\showsolution{consistent}
+\partq{3}{10} 改用下表，仍采用题首的队列规则。用各节点到 $G$ 的真实最短代价核验此表从未高估，并指出违反一致性的边。跟踪本次 $A^\ast$ 搜索，写出返回的路径、代价，以及哪一次更便宜的到达被丢弃。
+\[
+\begin{array}{c|rrrrrr}
+ v & S&A&B&C&D&G\\ \hline
+ h(v)&0&0&4&5&5&0
+\end{array}
+\]
+\showsolution{closed}
+
+\nexttopic
+\topic{立即兑现还是继续尝试}{20}
+某设备处于工作状态 $s$。在 $s$ 可选两个动作，表中每行给出该动作的一种可能结果。$T$ 为终止状态，进入 $T$ 后没有后续奖励。只要回到 $s$，可再次在相同条件下选择动作。
+\begin{center}
+\begin{tabular}{lccc}\toprule
+动作 & 转移概率 & 下一状态 & 本次即时奖励\\ \midrule
+兑现 & $1$ & $T$ & $3$\\
+尝试 & $1/4$ & $T$ & $9$\\
+尝试 & $3/4$ & $s$ & $-1$\\ \bottomrule
+\end{tabular}
+\end{center}
+优化目标是最大化期望折扣回报 $\mathbb E[\sum_{k=0}^{\infty}\gamma^k R_{k+1}]$，其中 $R_{k+1}$ 为第 $k+1$ 步获得的奖励，$0\le\gamma<1$。记 $V^\pi(s)$ 为始终按策略 $\pi$ 行动时在 $s$ 的期望折扣回报，$V_*(s)$ 为最优值。
+\partq{1}{6} 固定 $\gamma=4/5$。分别计算“总是兑现”和“总是尝试”两种策略的价值。对后者写出包含 $V^\pi(s)$ 的一步递推方程，再求解。
+\showsolution{evaluation}
+\partq{2}{8} 仍取 $\gamma=4/5$。从 $V_0(s)=0$ 开始做两轮价值迭代。具体地，用 $V_k$ 计算各动作的“即时奖励加折扣后继价值”的期望，取两者中较大者作为 $V_{k+1}(s)$，终止状态的价值恒为零。写出两轮中各动作的候选值、选中动作和更新后的值。
+\showsolution{iteration}
+\partq{3}{6} 现在允许折扣因子 $\gamma$ 变化。根据最优价值满足的一步最大化方程，求使“兑现”最优、使“尝试”最优的 $\gamma$ 范围，并处理两动作并列的情形。
+\showsolution{threshold}
+
+\nexttopic
+\topic{一段经历给出哪些更新目标}{20}
+状态 $s$ 只有动作 $a$，状态 $z$ 有两个动作 $u,v$，状态 $T$ 为终止状态。记录到一条完整经历，箭头上依次标出选取的动作及随后获得的奖励：
+\[
+ s \xrightarrow{\ a,\,0\ } z \xrightarrow{\ v,\,6\ } T.
+\]
+动作价值表 $Q$ 的初值、折扣因子 $\gamma$ 和学习率 $\eta$ 分别为
+\[
+ Q(s,a)=1,\qquad Q(z,u)=4,\qquad Q(z,v)=-2,\qquad
+ \gamma=\tfrac12,\qquad \eta=\tfrac12 .
+\]
+更新某一项时，记其旧值为 $q$、目标为 $Y$，写回 $q^+=q+\eta(Y-q)$。每种算法均从上述初值开始。
+\partq{1}{6} 蒙特卡罗方法取从当前动作起一直到终止的实际折扣回报作为 $Y$。求这条经历中两个被访问状态动作对各自的回报，再计算 $Q(s,a)$ 的一次更新值。
+\showsolution{mc}
+\partq{2}{8} 按经历的先后顺序分别用 SARSA 和 Q-learning 更新。对非终止转移，两种方法在即时奖励上分别加上“实际下一动作的折扣价值”和“下一状态最大动作价值的折扣值”。列出两个算法在第一步使用的目标及更新后的 $Q(s,a)$，再求第二步各自更新后的 $Q(z,v)$。
+\showsolution{td}
+\partq{3}{6} 只考虑第一步 $s\to z$，从初始 $Q$ 表重新开始。这次在 $z$ 以概率 $1-\epsilon$ 选当前价值最大的动作，以概率 $\epsilon$ 在两个动作中等概率抽取，其中 $0\le\epsilon\le1$。推导 SARSA 对 $Q(s,a)$ 的期望更新量 $\mathbb E[q^+-q]$，给出它为正、零、负的 $\epsilon$ 范围。
+\showsolution{epsilon}
+\end{document}
